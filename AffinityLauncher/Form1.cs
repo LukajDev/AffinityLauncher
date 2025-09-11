@@ -8,25 +8,41 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Diagnostics; // Manipula os processos
+using Microsoft.Win32; // Manipular o Registro do Windows
 
 namespace AffinityLauncher
 {
     public partial class Form1 : Form
     {
-        // Variável para guardar o caminho do aplicativo que queremos abrir
+        // Variável para guardar o caminho do aplicativo
         private string targetAppPath;
+
+        // Nomes das chaves do Registro
+        private const string MenuName = "AbrirComAfinidadeCPU";
+        private const string MenuText = "Abrir com Afinidade de CPU";
+
         public Form1(string[] args)
         {
             InitializeComponent();
 
-            // Verifica se recebemos o caminho de um aplicativo ao iniciar
-            if (args.Length == 0 || string.IsNullOrWhiteSpace(args[0]))
+            // LÓGICA PRINCIPAL: Decide qual painel mostrar
+            if (args.Length == 0)
             {
-                MessageBox.Show("Este programa deve ser usado através do menu de contexto (botão direito).\nNenhum aplicativo de destino foi fornecido.", "Erro", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                // Fecha o programa se ele for aberto diretamente
-                Environment.Exit(1);
+                // MODO GERENCIAMENTO: Nenhum argumento, o app foi aberto diretamente.
+                this.Text = "Affinity Launcher - Gerenciamento";
+                pnlAfinidade.Visible = false;
+                pnlAfinidade.Visible = true;
+                pnlAfinidade.Dock = DockStyle.Fill; // Faz o painel ocupar todo o espaço
             }
-            targetAppPath = args[0];
+            else
+            {
+                // MODO AFINIDADE: Recebemos um caminho de arquivo.
+                this.Text = "Definir Afinidade";
+                targetAppPath = args[0];
+                pnlAfinidade.Visible = false;
+                pnlAfinidade.Visible = true;
+                pnlAfinidade.Dock = DockStyle.Fill;
+            }
         }
 
         private void label1_Click(object sender, EventArgs e)
@@ -36,16 +52,19 @@ namespace AffinityLauncher
 
         private void Form1_Load(object sender, EventArgs e)
         {
-            // Pega a contagem de processadores lógicos (núcleos/threads) do computador
-            int coreCount = Environment.ProcessorCount;
-
-            // Cria um CheckBox para cada núcleo
-            for (int i = 0; i < coreCount; i++)
+            if (!string.IsNullOrEmpty(targetAppPath))
             {
-                CheckBox chk = new CheckBox();
-                chk.Text = "CPU " + i;
-                chk.Checked = true; // Deixa todos marcados por padrão
-                flpCores.Controls.Add(chk); // Adiciona o CheckBox ao nosso painel
+                // Pega a contagem de processadores lógicos (núcleos/threads) do computador
+                int coreCount = Environment.ProcessorCount;
+
+                // Cria um CheckBox para cada núcleo
+                for (int i = 0; i < coreCount; i++)
+                {
+                    CheckBox chk = new CheckBox();
+                    chk.Text = "CPU " + i;
+                    chk.Checked = true; // Deixa todos marcados por padrão
+                    flpCores.Controls.Add(chk); // Adiciona o CheckBox ao nosso painel
+                }
             }
         }
 
@@ -76,7 +95,7 @@ namespace AffinityLauncher
                 if (affinityMask == 0)
                 {
                 MessageBox.Show("Selecione pelo menos um núcleo de CPU.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return; // Para a execução se nenhum núcleo foi selecionado
+                return;
                 }
 
                 // Cria um novo processo para o aplicativo de destino
@@ -89,7 +108,7 @@ namespace AffinityLauncher
                 //Define a afinidade logo após iniciar o processo
                 process.ProcessorAffinity = (IntPtr)affinityMask;
 
-                // Fecha o nosso launcher, pois o trabalho está feito
+                // Fecha o launcher
                 this.Close();
             }
             catch (Exception ex)
@@ -97,6 +116,59 @@ namespace AffinityLauncher
                 MessageBox.Show("Ocorreu um erro ao tentar iniciar o aplicativo:\n" + ex.Message, "Erro Crítico", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 this.Close();
             }
+        }
+
+        private void btnInstalar_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                // Instala para arquivos .exe e .lnk (atalhos)
+                InstallContextMenu("exefile");
+                InstallContextMenu("lnkfile");
+                MessageBox.Show("Menu de contexto instalado com sucesso!", "Sucesso", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ocorreu um erro ao tentar instalar o menu de contexto:\n" + ex.Message, "Erro", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void btnRemover_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                // Remove de arquivos .exe e .lnk
+                RemoveContextMenu("exefile");
+                RemoveContextMenu("lnkfile");
+                MessageBox.Show("Menu de contexto removido com sucesso!", "Sucesso", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Falha ao remover o menu de contexto.\n\nErro: " + ex.Message, "Erro", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void InstallContextMenu(string fileType)
+        {
+            // O caminho completo para o .exe
+            string exePath = Application.ExecutablePath;
+
+            // Chave principal: HKEY_CLASSES_ROOT\exefile\shell
+            RegistryKey key = Registry.ClassesRoot.CreateSubKey($"{fileType}\\shell\\{MenuName}");
+            key.SetValue(null, MenuText); // Define o texto do menu
+            key.Close();
+
+            // Chave do comando: HKEY_CLASSES_ROOT\exefile\shell\AbrirComAfinidadeCPU\command
+            RegistryKey commandKey = Registry.ClassesRoot.CreateSubKey($"{fileType}\\shell\\{MenuName}\\command");
+            // Define o comando a ser executado
+            commandKey.SetValue(null, $"\"{exePath}\" \"%1\"");
+            commandKey.Close();
+        }
+
+        private void RemoveContextMenu(string fileType)
+        {
+            // Simplesmente apaga a chave que criou
+            Registry.ClassesRoot.DeleteSubKeyTree($"{fileType}\\shell\\{MenuName}", false); 
         }
     }
 }
