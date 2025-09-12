@@ -33,8 +33,6 @@ O processo padrão para definir a afinidade de CPU é repetitivo e temporário:
 
 O **Affinity Launcher** automatiza tudo isso, integrando a funcionalidade diretamente no **menu de atalho** de qualquer executável ou atalho do Windows.
 
-> _(Aqui seria um ótimo lugar para colocar um GIF demonstrando o uso do aplicativo!)_
-
 ---
 
 ## ⚙️ Funcionalidades
@@ -87,12 +85,3 @@ O **Affinity Launcher** automatiza tudo isso, integrando a funcionalidade direta
 ### ⚡ Passos para Compilação
 ```bash
 git clone https://github.com/SEU-USUARIO/AffinityLauncher.git
-
-
----
-
-## 👨‍💻 Para Desenvolvedores (Compilando o Projeto)
-
-### ✅ Pré-requisitos
-- **Visual Studio 2022** (ou superior).  
-- **SDK do .NET** (ex.: .NET F
