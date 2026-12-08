@@ -1,87 +1,46 @@
-# 🖥️ Affinity Launcher
+# Affinity Launcher
 
-O **Affinity Launcher** é uma ferramenta de produtividade para Windows que simplifica o processo de iniciar aplicativos com uma afinidade de CPU específica.  
-Esqueça a navegação manual pelo Gerenciador de Tarefas!  
-Com este utilitário, você pode definir em quais núcleos de processador um programa deve rodar com apenas dois cliques, diretamente do **menu de contexto**.
+O **Affinity Launcher** é um utilitário para Windows que permite iniciar um aplicativo usando apenas os núcleos de CPU selecionados. Ele adiciona uma opção ao menu de contexto de arquivos executáveis e atalhos.
 
----
+## Funcionalidades
 
-## 📑 Sumário
-- [Sobre o Projeto](#-sobre-o-projeto)
-- [Funcionalidades](#-funcionalidades)
-- [Tecnologias Utilizadas](#-tecnologias-utilizadas)
-- [Como Usar](#-como-usar)
-  - [Instalação](#-instalação)
-  - [Uso Diário](#-uso-diário)
-  - [Desinstalação](#-desinstalação)
-- [Para Desenvolvedores (Compilando o Projeto)](#-para-desenvolvedores-compilando-o-projeto)
-  - [Pré-requisitos](#-pré-requisitos)
-  - [Passos para Compilação](#-passos-para-compilação)
-- [Licença](#-licença)
+- Integração com o menu de contexto do Windows
+- Seleção dos núcleos lógicos disponíveis antes de iniciar um aplicativo
+- Instalação e remoção da integração pelo próprio programa
 
----
+## Tecnologias
 
-## 📖 Sobre o Projeto
-Este projeto nasceu da necessidade de otimizar a execução de softwares pesados, como **jogos**, softwares de **renderização** ou **emuladores**, que podem se beneficiar ao serem restritos a núcleos de CPU específicos, liberando outros núcleos para o sistema operacional e demais tarefas.
+- C#
+- Windows Forms
+- .NET Framework 4.7.2
+- Registro do Windows, por meio de `Microsoft.Win32.Registry`
 
-O processo padrão para definir a afinidade de CPU é repetitivo e temporário:
+## Requisitos
 
-1. Abrir o Gerenciador de Tarefas.  
-2. Encontrar o processo na aba **Detalhes**.  
-3. Clicar com o botão direito > **Definir Afinidade**.  
-4. Selecionar os núcleos desejados.  
+- Windows
+- Para compilar: Visual Studio 2022 com a carga de trabalho **Desenvolvimento para desktop com .NET** e o pacote de desenvolvedor do **.NET Framework 4.7.2**
 
-O **Affinity Launcher** automatiza tudo isso, integrando a funcionalidade diretamente no **menu de atalho** de qualquer executável ou atalho do Windows.
+## Instalação e uso
 
----
+Quando uma versão executável estiver publicada, ela será disponibilizada na seção [Releases](https://github.com/LukajDev/AffinityLauncher/releases). No momento, ainda não há releases publicados; para usar o aplicativo, compile-o seguindo as instruções abaixo.
 
-## ⚙️ Funcionalidades
-- **Integração com o Menu de Contexto**: adiciona a opção *Abrir com Afinidade de CPU* ao clicar com o botão direito em qualquer arquivo `.exe` ou atalho `.lnk`.  
-- **Detecção Dinâmica de CPUs**: a interface exibe automaticamente a quantidade correta de núcleos lógicos disponíveis no seu processador.  
-- **Interface Simples e Direta**: uma janela clara permite que você selecione os núcleos desejados antes de iniciar o aplicativo.  
-- **Instalador Autônomo**: o próprio executável gerencia a instalação e remoção da opção no menu de contexto, sem a necessidade de instaladores externos.  
+1. Execute o programa como administrador para instalar a opção no menu de contexto.
+2. Clique com o botão direito em um arquivo `.exe` ou atalho e escolha **Abrir com Afinidade de CPU**.
+3. Selecione os núcleos que o aplicativo poderá usar e clique em **Iniciar**.
 
----
+Para remover a integração, abra novamente o programa como administrador e escolha **Remover Menu de Contexto**.
 
-## 🛠 Tecnologias Utilizadas
-- **C# (.NET Framework / .NET 8)** – linguagem principal.  
-- **Windows Forms (WinForms)** – interface gráfica de seleção de núcleos.  
-- **Registro do Windows** – manipulação para integração com o menu de contexto (`Microsoft.Win32.Registry`).  
+## Compilar
 
----
+Clone o repositório:
 
-## 🚀 Como Usar
-
-### 🔹 Instalação
-1. Vá para a seção **Releases** deste repositório.  
-2. Baixe a versão mais recente do `AffinityLauncher.exe`.  
-3. Execute o `AffinityLauncher.exe` como **Administrador**.  
-4. Na janela que aparecer, clique no botão **Instalar Menu de Contexto**.  
-5. Pronto! A integração está ativa.  
-
-### 🔹 Uso Diário
-1. Encontre qualquer aplicativo ou atalho no seu computador (por exemplo, `photoshop.exe` ou um atalho para um jogo).  
-2. Clique com o **botão direito** sobre ele.  
-3. Selecione a opção **Abrir com Afinidade de CPU**.  
-4. Uma janela aparecerá com todos os seus núcleos de CPU.  
-   - Desmarque aqueles que você **não** quer que o aplicativo use.  
-5. Clique em **Iniciar**.  
-6. O aplicativo será executado apenas nos núcleos selecionados.  
-
-### 🔹 Desinstalação
-1. Execute novamente o `AffinityLauncher.exe` como **Administrador**.  
-2. Clique no botão **Remover Menu de Contexto**.  
-3. A opção desaparecerá instantaneamente do menu de atalhos.  
-
----
-
-## 👨‍💻 Para Desenvolvedores (Compilando o Projeto)
-
-### ✅ Pré-requisitos
-- **Visual Studio 2022** (ou superior).  
-- **SDK do .NET** (ex.: .NET Framework 4.8 ou .NET 8).  
-- Carga de trabalho **“Desenvolvimento para área de trabalho com .NET”** instalada no Visual Studio Installer.  
-
-### ⚡ Passos para Compilação
 ```bash
-git clone https://github.com/SEU-USUARIO/AffinityLauncher.git
+git clone https://github.com/LukajDev/AffinityLauncher.git
+cd AffinityLauncher
+```
+
+Abra `AffinityLauncher.sln` no Visual Studio e compile a solução na configuração desejada. Com o MSBuild disponível no terminal:
+
+```powershell
+msbuild .\AffinityLauncher.sln /p:Configuration=Release
+```
