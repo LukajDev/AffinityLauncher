@@ -22,10 +22,11 @@ O **Affinity Launcher** é um utilitário para Windows que permite iniciar um ap
 
 ## Instalação e uso
 
-1. Acesse a seção [Releases](https://github.com/LukajDev/AffinityLauncher/releases) e baixe o executável disponibilizado.
-2. Execute o programa como administrador para instalar a opção no menu de contexto.
-3. Clique com o botão direito em um arquivo `.exe` ou atalho e escolha **Abrir com Afinidade de CPU**.
-4. Selecione os núcleos que o aplicativo poderá usar e clique em **Iniciar**.
+Quando uma versão executável estiver publicada, ela será disponibilizada na seção [Releases](https://github.com/LukajDev/AffinityLauncher/releases). No momento, ainda não há releases publicados; para usar o aplicativo, compile-o seguindo as instruções abaixo.
+
+1. Execute o programa como administrador para instalar a opção no menu de contexto.
+2. Clique com o botão direito em um arquivo `.exe` ou atalho e escolha **Abrir com Afinidade de CPU**.
+3. Selecione os núcleos que o aplicativo poderá usar e clique em **Iniciar**.
 
 Para remover a integração, abra novamente o programa como administrador e escolha **Remover Menu de Contexto**.
 
